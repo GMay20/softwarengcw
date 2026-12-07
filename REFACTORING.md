@@ -324,7 +324,8 @@ No git commits were made during Session 1. The working tree contains the modifie
 2. **Report.** Filled `Submission.docx` as a one-page report for student `2456636`,
    assigned file `campuseats/receipt.py`, agent/model `OpenCode / Big Pickle`. All
    before/after numbers point at the saved evidence files.
-3. **Transcript.** Exported this session to `agent_logs/<timestamp>-Session-2.md`.
+3. **Transcript.** Exported this session to
+   `agent_logs/20261207-165651-Session-2.md`.
 4. **Git.** Commit `d358f53` holds the completed Phase 1 refactor, docs and the
    audit's one-shot iterable fix; Phase 2 changes are committed separately. Future
    refactorings are to be committed one at a time as required by the brief.
