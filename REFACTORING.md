@@ -1,19 +1,38 @@
 # Refactoring Log — `campuseats/receipt.py`
 
 Status: **R1–R7 all applied**; Phase 1 refactoring complete; **Phase 2 complete**
-(final `after/` snapshot, one-page report, Session 2 transcript and commits).
+(final `after/` snapshot, one-page report, Session 2 transcript and commits); **Phase 3 complete**
+(flat `after/` snapshot rerun, per-step bookkeeping and `before/RUNS.md` reconciliation).
 
 ## Plan status
 
 | ID | Refactoring | Tool justification | Status |
 |---|---|---|---|
-| R1 | **Extract Method** — split `format_receipt` into `_member_discount`, `_apply_promo`, `_footer`, `_total_line`, `_format_rows` | Ruff `C901 10 > 8`; Radon `C (11)` | **Applied** |
+| R1 | **Extract Method** — split `format_receipt` into `_member_discount`, `_apply_promo`, `_footer`; reuse R2's `_rows`/`_total_line` | Ruff `C901 10 > 8`; Radon `C (11)` | **Applied** |
 | R2 | **Remove Duplication** — shared row builder + TOTAL line | Same loop/TOTAL built 2–3× | **Applied** |
 | R3 | **Remove Dead Code** — delete `_unused_divider` | No references; only uncovered line | **Applied** |
 | R4 | **Replace Magic Numbers** — named constants for 50/20/30/10 and rates | Ruff 4× `PLR2004` | **Applied** |
 | R5 | **Replace `%`-formatting** — f-strings | Ruff 4× `UP031` | **Applied** |
 | R6 | **Simplify Conditional/Lookup** — `MENU.get`, drop `else`, `for` over `while` | Ruff `SIM401`, `RET505` | **Applied** |
-| R7 | **Rename + annotation** (cosmetic) | Readability / static typing | **Applied (this entry)** |
+| R7 | **Rename + annotation** (cosmetic) | Readability / static typing | **Applied** (absorbed by R1) |
+
+## Per-step deltas (Ruff / Radon / tests)
+
+All seven runs are indexed in `before/RUNS.md`; the full raw outputs are in the matching
+`before/history/<timestamp>/` folder.
+
+| Step | Refactoring | Ruff | Radon (`format_receipt`) | Tests |
+|---|---|---|---|---|
+| Phase 0 Step 0 | R7 rename/annotation | 11 → **11** | C (11) → **C (11)** | 26 → **45** (tests added; not R7) |
+| Phase 1 Step 1 | R3 remove dead code | 11 → **11** | C (11) → **C (11)** | 45 → **45** |
+| Phase 1 Step 2 | R6 simplify lookup/loop | 11 → **9** | C (11) → **C (11)**; `receipt_for` A (3) → **A (2)** | 45 → **45** |
+| Phase 1 Step 3 | R5 replace percent formatting | 9 → **5** | C (11) → **C (11)** | 45 → **45** |
+| Phase 1 Step 4 | R4 named constants | 5 → **1** | C (11) → **C (11)** | 45 → **45** |
+| Phase 1 Step 5 | R2 remove duplication | 1 → **1** | C (11) → **B (10)** | 45 → **45** |
+| Phase 1 Step 6 | R1 extract methods | 1 → **0** | B (10) → **A (5)** | 45 → **45** |
+
+The final post-audit state, after the one-shot iterable regression fix and its test, is
+Ruff **0**, Radon **A (5)** for `format_receipt`, and pytest **46 passed**.
 
 ## R7 — applied 2026-12-06, 22:35
 
@@ -41,7 +60,11 @@ recorded here so that:
 2. it is not mistaken for one of the substantive refactorings in §3 of the report;
 3. it is clear that the test suite was not modified to accommodate it.
 
-R7 will be absorbed by R1 anyway: `final_total` becomes a local inside the extracted helpers.
+**R7 absorption confirmed in R1.** The rename survives as the single running-total local,
+`final_total`, in `format_receipt`, and as the parameter name used by `_apply_promo()` and
+`_footer()`; the annotation remains on `receipt_width(w: int | None = None)`. R7 therefore has
+no separate runtime delta: its Phase 0 Step 0 row records only the cosmetic change and the
+one-off jump from 26 to 45 tests caused by adding the safety-net tests, not by R7.
 
 ### Verification (identical commands, run at 20261206-223532)
 
@@ -336,9 +359,23 @@ recorded result is in
 `before/history/20261207-001851-Phase-1-Step-6/diff-check.txt`. Copy the script
 into the repository/zip if a marker needs to re-run it directly.
 
-## Decisions still open
+## Phase 3 — completed 2026-12-07
 
-- **B1 docstring (20 vs 12 columns)**: default is **leave it and keep it as a logged bug**, since
-  "fixing bugs" is out of scope. Say the word if you want the docstring corrected as docs-only.
+- Re-ran the three identical commands flat into `after/` (no history subfolders):
+  Ruff **0 errors**; Radon `format_receipt` **A (5)**, 10 blocks, average **A (2.5)**;
+  pytest-cov **46 passed**, TOTAL **69%**, `receipt.py` **100%** (65 statements,
+  24 branches). `after/cov.txt` remains a byte-identical copy of
+  `after/pytest-cov.txt` for `check_submission.sh`.
+- Added the consolidated per-step table above and reconciled `before/RUNS.md`:
+  every Phase 0/1 step now has its Ruff, Radon and pytest-cov rows, with each File
+  pointing into `before/history/<timestamp>/`.
+- `TOOLS.md` was not changed because the three commands did not change.
+- `BUGS.md` was not changed. In particular, B1 (the 20-vs-12-column docstring) is
+  deliberately left broken.
+
+## Decisions
+
+- **B1 docstring (20 vs 12 columns)**: deliberately left broken. `BUGS.md` is unchanged; the
+  doc/code mismatch remains a logged bug rather than a refactoring "fix".
 - **Radon target (resolved)**: the plan's default was to stop at B (6) with the clamp inline.
   Actual result is **A (5)** without a `_clamp` helper, so no further extraction is needed.
