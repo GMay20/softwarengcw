@@ -1,0 +1,20 @@
+.............................................                            [100%]
+=============================== tests coverage ================================
+_______________ coverage: platform win32, python 3.15.0-final-0 _______________
+
+Name                      Stmts   Miss Branch BrPart  Cover   Missing
+---------------------------------------------------------------------
+campuseats\__init__.py        0      0      0      0   100%
+campuseats\app.py            25      3      2      0    89%   41-43
+campuseats\cart.py           11      0      0      0   100%
+campuseats\cli.py            11     11      2      0     0%   3-18
+campuseats\delivery.py       33      2     16      2    92%   44, 57
+campuseats\discounts.py      21      1      2      0    96%   34
+campuseats\inventory.py      29     11     14      4    56%   20, 22, 24, 33, 39-42, 48-51
+campuseats\loyalty.py        47     18     32      8    57%   11, 15, 27, 35-45, 48, 50, 58-59, 65
+campuseats\menu.py           45     23     32      6    44%   30, 32, 38-41, 43-49, 58-71, 80, 84
+campuseats\pricing.py        31     14     24      7    47%   17-22, 25, 27, 31, 33-36, 38-39, 41
+campuseats\receipt.py        51      0     22      0   100%
+---------------------------------------------------------------------
+TOTAL                       304     83    146     27    68%
+45 passed in 0.48s

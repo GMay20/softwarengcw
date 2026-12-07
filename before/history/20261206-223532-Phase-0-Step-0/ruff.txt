@@ -1,0 +1,159 @@
+UP031 Use format specifiers instead of percent format
+  --> campuseats\receipt.py:14:36
+   |
+12 | def format_line(name, price):
+13 |     """Format one line: the name padded to 20 columns, then the price to 2 dp."""
+14 |     return name.ljust(12) + " " + ("%.2f" % price).rjust(6)
+   |                                    ^^^^^^^^^^^^^^
+help: Replace with format specifiers
+   |
+13 |     """Format one line: the name padded to 20 columns, then the price to 2 dp."""
+   -     return name.ljust(12) + " " + ("%.2f" % price).rjust(6)
+14 +     return name.ljust(12) + " " + ("{:.2f}".format(price)).rjust(6)
+15 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+C901 `format_receipt` is too complex (10 > 8)
+  --> campuseats\receipt.py:17:5
+   |
+17 | def format_receipt(items, prices, total, member=False, promo=None):
+   |     ^^^^^^^^^^^^^^
+18 |     # God method: receipt formatting mixed with discount, promo and footer
+19 |     # business logic -- a formatter that also does the pricing maths
+   |
+
+PLR2004 Magic value used in comparison, consider replacing `50` with a constant variable
+  --> campuseats\receipt.py:27:20
+   |
+25 |     final_total = total
+26 |     if member:
+27 |         if total > 50:
+   |                    ^^
+28 |             final_total = total - total * 0.15
+29 |             lines.append("MEMBER 15%")
+   |
+
+PLR2004 Magic value used in comparison, consider replacing `20` with a constant variable
+  --> campuseats\receipt.py:30:22
+   |
+28 |             final_total = total - total * 0.15
+29 |             lines.append("MEMBER 15%")
+30 |         elif total > 20:
+   |                      ^^
+31 |             final_total = total - total * 0.10
+32 |             lines.append("MEMBER 10%")
+   |
+
+UP031 Use format specifiers instead of percent format
+  --> campuseats\receipt.py:45:35
+   |
+43 |         final_total = 0.0
+44 |         lines.append("ERROR: negative total")
+45 |     lines.append("TOTAL" + " " + ("%.2f" % final_total).rjust(6))
+   |                                   ^^^^^^^^^^^^^^^^^^^^
+46 |     if member and final_total > 30:
+47 |         lines.append("You earned a bonus on this order!")
+   |
+help: Replace with format specifiers
+   |
+44 |         lines.append("ERROR: negative total")
+   -     lines.append("TOTAL" + " " + ("%.2f" % final_total).rjust(6))
+45 +     lines.append("TOTAL" + " " + ("{:.2f}".format(final_total)).rjust(6))
+46 |     if member and final_total > 30:
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+PLR2004 Magic value used in comparison, consider replacing `30` with a constant variable
+  --> campuseats\receipt.py:46:33
+   |
+44 |         lines.append("ERROR: negative total")
+45 |     lines.append("TOTAL" + " " + ("%.2f" % final_total).rjust(6))
+46 |     if member and final_total > 30:
+   |                                 ^^
+47 |         lines.append("You earned a bonus on this order!")
+48 |     elif final_total > 10:
+   |
+
+PLR2004 Magic value used in comparison, consider replacing `10` with a constant variable
+  --> campuseats\receipt.py:48:24
+   |
+46 |     if member and final_total > 30:
+47 |         lines.append("You earned a bonus on this order!")
+48 |     elif final_total > 10:
+   |                        ^^
+49 |         lines.append("Thanks for your order!")
+50 |     return "\n".join(lines)
+   |
+
+UP031 Use format specifiers instead of percent format
+  --> campuseats\receipt.py:54:35
+   |
+53 | def short_receipt(total):
+54 |     return HEADER + "\nTOTAL " + ("%.2f" % total)
+   |                                   ^^^^^^^^^^^^^^
+help: Replace with format specifiers
+   |
+53 | def short_receipt(total):
+   -     return HEADER + "\nTOTAL " + ("%.2f" % total)
+54 +     return HEADER + "\nTOTAL " + ("{:.2f}".format(total))
+55 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+SIM401 Use `MENU.get(key, 0.0)` instead of an `if` block
+  --> campuseats\receipt.py:63:17
+   |
+61 |     for item in items:
+62 |         key = item.lower()
+63 |         price = MENU[key] if key in MENU else 0.0
+   |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+64 |         lines.append(format_line(item, price))
+65 |         total = total + price
+   |
+help: Replace with `MENU.get(key, 0.0)`
+   |
+62 |         key = item.lower()
+   -         price = MENU[key] if key in MENU else 0.0
+63 +         price = MENU.get(key, 0.0)
+64 |         lines.append(format_line(item, price))
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+UP031 Use format specifiers instead of percent format
+  --> campuseats\receipt.py:66:35
+   |
+64 |         lines.append(format_line(item, price))
+65 |         total = total + price
+66 |     lines.append("TOTAL" + " " + ("%.2f" % total).rjust(6))
+   |                                   ^^^^^^^^^^^^^^
+67 |     return "\n".join(lines)
+   |
+help: Replace with format specifiers
+   |
+65 |         total = total + price
+   -     lines.append("TOTAL" + " " + ("%.2f" % total).rjust(6))
+66 +     lines.append("TOTAL" + " " + ("{:.2f}".format(total)).rjust(6))
+67 |     return "\n".join(lines)
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+RET505 [*] Unnecessary `else` after `return` statement
+  --> campuseats\receipt.py:73:5
+   |
+71 |     if w is None:
+72 |         return 20
+73 |     else:
+   |     ^^^^
+74 |         return w
+   |
+help: Remove unnecessary `else`
+   |
+72 |         return 20
+   -     else:
+   -         return w
+73 +     return w
+   |
+
+Found 11 errors.
+[*] 1 fixable with `--fix` (5 unsafe fixes available with `--fix --unsafe-fixes`).

@@ -1,0 +1,28 @@
+PHASE 1 - STEP 3
+Refactoring: R5 - Replace percent formatting with f-strings
+Run timestamp: 20261207-001224
+
+PLANNED
+- Replace the four `"%.2f" % value` sites with f-strings:
+    format_line (price), format_receipt TOTAL line, short_receipt, receipt_for TOTAL line.
+- Preserve the exact expression shape: the width/padding behaviour comes from
+  `.rjust(6)` applied to the two-decimal string, and must stay that way.
+- No behaviour change; output must be byte-identical for the same inputs.
+- Tests unmodified; suite must stay green.
+
+ACCOMPLISHED
+- All four UP031 sites rewritten as `f"{value:.2f}"`; `.rjust(6)` kept intact
+  where it was present. No other edits.
+- Ruff: 9 -> 5 errors (UP031 x4 cleared). The remaining 5 are C901 x1 (R1)
+  and PLR2004 x4 (R4).
+- Radon: unchanged - format_receipt C (11); 5 blocks; average A (3.4).
+- pytest: 45 passed; receipt.py 100% (48 stmts, 22 branches); overall 67%.
+- Tests unmodified.
+
+NOTE
+f"{x:.2f}" is equivalent to "%.2f" % x for the float values used here, and
+keeping ".rjust(6)" preserves the exact column padding rather than relying on
+the f-string width spec, so no output can shift.
+
+FILES IN THIS FOLDER
+ruff.txt, radon.txt, pytest-cov.txt - raw tool output for this run.

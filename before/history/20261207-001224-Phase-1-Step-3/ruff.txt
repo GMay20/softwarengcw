@@ -1,0 +1,54 @@
+C901 `format_receipt` is too complex (10 > 8)
+  --> campuseats\receipt.py:13:5
+   |
+13 | def format_receipt(items, prices, total, member=False, promo=None):
+   |     ^^^^^^^^^^^^^^
+14 |     # God method: receipt formatting mixed with discount, promo and footer
+15 |     # business logic -- a formatter that also does the pricing maths
+   |
+
+PLR2004 Magic value used in comparison, consider replacing `50` with a constant variable
+  --> campuseats\receipt.py:21:20
+   |
+19 |     final_total = total
+20 |     if member:
+21 |         if total > 50:
+   |                    ^^
+22 |             final_total = total - total * 0.15
+23 |             lines.append("MEMBER 15%")
+   |
+
+PLR2004 Magic value used in comparison, consider replacing `20` with a constant variable
+  --> campuseats\receipt.py:24:22
+   |
+22 |             final_total = total - total * 0.15
+23 |             lines.append("MEMBER 15%")
+24 |         elif total > 20:
+   |                      ^^
+25 |             final_total = total - total * 0.10
+26 |             lines.append("MEMBER 10%")
+   |
+
+PLR2004 Magic value used in comparison, consider replacing `30` with a constant variable
+  --> campuseats\receipt.py:40:33
+   |
+38 |         lines.append("ERROR: negative total")
+39 |     lines.append("TOTAL" + " " + f"{final_total:.2f}".rjust(6))
+40 |     if member and final_total > 30:
+   |                                 ^^
+41 |         lines.append("You earned a bonus on this order!")
+42 |     elif final_total > 10:
+   |
+
+PLR2004 Magic value used in comparison, consider replacing `10` with a constant variable
+  --> campuseats\receipt.py:42:24
+   |
+40 |     if member and final_total > 30:
+41 |         lines.append("You earned a bonus on this order!")
+42 |     elif final_total > 10:
+   |                        ^^
+43 |         lines.append("Thanks for your order!")
+44 |     return "\n".join(lines)
+   |
+
+Found 5 errors.

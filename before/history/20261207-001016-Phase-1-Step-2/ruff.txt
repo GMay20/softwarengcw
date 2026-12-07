@@ -1,0 +1,123 @@
+UP031 Use format specifiers instead of percent format
+  --> campuseats\receipt.py:10:36
+   |
+ 8 | def format_line(name, price):
+ 9 |     """Format one line: the name padded to 20 columns, then the price to 2 dp."""
+10 |     return name.ljust(12) + " " + ("%.2f" % price).rjust(6)
+   |                                    ^^^^^^^^^^^^^^
+help: Replace with format specifiers
+   |
+9  |     """Format one line: the name padded to 20 columns, then the price to 2 dp."""
+   -     return name.ljust(12) + " " + ("%.2f" % price).rjust(6)
+10 +     return name.ljust(12) + " " + ("{:.2f}".format(price)).rjust(6)
+11 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+C901 `format_receipt` is too complex (10 > 8)
+  --> campuseats\receipt.py:13:5
+   |
+13 | def format_receipt(items, prices, total, member=False, promo=None):
+   |     ^^^^^^^^^^^^^^
+14 |     # God method: receipt formatting mixed with discount, promo and footer
+15 |     # business logic -- a formatter that also does the pricing maths
+   |
+
+PLR2004 Magic value used in comparison, consider replacing `50` with a constant variable
+  --> campuseats\receipt.py:21:20
+   |
+19 |     final_total = total
+20 |     if member:
+21 |         if total > 50:
+   |                    ^^
+22 |             final_total = total - total * 0.15
+23 |             lines.append("MEMBER 15%")
+   |
+
+PLR2004 Magic value used in comparison, consider replacing `20` with a constant variable
+  --> campuseats\receipt.py:24:22
+   |
+22 |             final_total = total - total * 0.15
+23 |             lines.append("MEMBER 15%")
+24 |         elif total > 20:
+   |                      ^^
+25 |             final_total = total - total * 0.10
+26 |             lines.append("MEMBER 10%")
+   |
+
+UP031 Use format specifiers instead of percent format
+  --> campuseats\receipt.py:39:35
+   |
+37 |         final_total = 0.0
+38 |         lines.append("ERROR: negative total")
+39 |     lines.append("TOTAL" + " " + ("%.2f" % final_total).rjust(6))
+   |                                   ^^^^^^^^^^^^^^^^^^^^
+40 |     if member and final_total > 30:
+41 |         lines.append("You earned a bonus on this order!")
+   |
+help: Replace with format specifiers
+   |
+38 |         lines.append("ERROR: negative total")
+   -     lines.append("TOTAL" + " " + ("%.2f" % final_total).rjust(6))
+39 +     lines.append("TOTAL" + " " + ("{:.2f}".format(final_total)).rjust(6))
+40 |     if member and final_total > 30:
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+PLR2004 Magic value used in comparison, consider replacing `30` with a constant variable
+  --> campuseats\receipt.py:40:33
+   |
+38 |         lines.append("ERROR: negative total")
+39 |     lines.append("TOTAL" + " " + ("%.2f" % final_total).rjust(6))
+40 |     if member and final_total > 30:
+   |                                 ^^
+41 |         lines.append("You earned a bonus on this order!")
+42 |     elif final_total > 10:
+   |
+
+PLR2004 Magic value used in comparison, consider replacing `10` with a constant variable
+  --> campuseats\receipt.py:42:24
+   |
+40 |     if member and final_total > 30:
+41 |         lines.append("You earned a bonus on this order!")
+42 |     elif final_total > 10:
+   |                        ^^
+43 |         lines.append("Thanks for your order!")
+44 |     return "\n".join(lines)
+   |
+
+UP031 Use format specifiers instead of percent format
+  --> campuseats\receipt.py:48:35
+   |
+47 | def short_receipt(total):
+48 |     return HEADER + "\nTOTAL " + ("%.2f" % total)
+   |                                   ^^^^^^^^^^^^^^
+help: Replace with format specifiers
+   |
+47 | def short_receipt(total):
+   -     return HEADER + "\nTOTAL " + ("%.2f" % total)
+48 +     return HEADER + "\nTOTAL " + ("{:.2f}".format(total))
+49 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+UP031 Use format specifiers instead of percent format
+  --> campuseats\receipt.py:59:35
+   |
+57 |         lines.append(format_line(item, price))
+58 |         total = total + price
+59 |     lines.append("TOTAL" + " " + ("%.2f" % total).rjust(6))
+   |                                   ^^^^^^^^^^^^^^
+60 |     return "\n".join(lines)
+   |
+help: Replace with format specifiers
+   |
+58 |         total = total + price
+   -     lines.append("TOTAL" + " " + ("%.2f" % total).rjust(6))
+59 +     lines.append("TOTAL" + " " + ("{:.2f}".format(total)).rjust(6))
+60 |     return "\n".join(lines)
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+Found 9 errors.
+4 unsafe fixes available with `--fix --unsafe-fixes`.

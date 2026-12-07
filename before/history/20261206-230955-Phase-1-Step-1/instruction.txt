@@ -1,0 +1,21 @@
+PHASE 1 - STEP 1
+Refactoring: R3 - Remove Dead Code
+Run timestamp: 20261206-230955
+
+PLANNED
+- Delete the unused helper `_unused_divider` (formerly lines 8-9).
+- Confirm it has no references in campuseats/ or tests/ before deleting.
+- Make no other edits; leave the tests untouched.
+
+ACCOMPLISHED
+- Deleted `_unused_divider` (the 4-line block including surrounding blank lines).
+- Ruff: 11 errors (unchanged - dead code is not lint-visible).
+- Radon: 5 blocks (was 6); format_receipt C (11) unchanged; average A (3.6).
+  The rise from 3.17 is an artefact of dropping an A(1) block from the
+  denominator, not a regression.
+- pytest: 45 passed; receipt.py coverage 99% -> 100% (the dead return was the
+  only uncovered statement); overall 67% -> 68%.
+- Tests unmodified.
+
+FILES IN THIS FOLDER
+ruff.txt, radon.txt, pytest-cov.txt - raw tool output for this run.

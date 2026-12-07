@@ -1,0 +1,33 @@
+PHASE 1 - STEP 4
+Refactoring: R4 - Replace magic numbers with named constants
+Run timestamp: 20261207-001453
+
+PLANNED
+- Give names to the four comparison values flagged by Ruff PLR2004:
+  50 and 20 (member discount tiers), 30 and 10 (footer thresholds).
+- Give names to the three discount rates (0.15, 0.10, 0.05), because they are
+  part of the same pricing rule and would otherwise stay unexplained.
+- Values must remain identical (strict `>` comparisons, same float literals),
+  so behaviour cannot change.
+- Do not touch the "MEMBER 15%" display strings: deriving them from the rates
+  would change text formatting. Tests unmodified.
+
+ACCOMPLISHED
+- Added 7 module-level constants after HEADER:
+    MEMBER_TIER_HIGH = 50, MEMBER_TIER_MID = 20,
+    MEMBER_RATE_HIGH = 0.15, MEMBER_RATE_MID = 0.10, MEMBER_RATE_LOW = 0.05,
+    BONUS_TOTAL_THRESHOLD = 30, THANKS_TOTAL_THRESHOLD = 10
+  and substituted all 7 uses in format_receipt.
+- Ruff: 5 -> 1 error (PLR2004 x4 cleared). Only C901 remains, which is R1.
+- Radon: format_receipt C (11) unchanged; 5 blocks; average A (3.4).
+  Line numbers shift by +11 because the constant block was added.
+- pytest: 45 passed; receipt.py 100% (55 stmts, 22 branches); overall 68%.
+- Tests unmodified.
+
+NOTE
+The display strings ("MEMBER 15%", etc.) intentionally remain literals: building
+them from the rates would risk output differences ("15" vs "15.0"), and R4 is
+about naming the comparison values, not the presentation text.
+
+FILES IN THIS FOLDER
+ruff.txt, radon.txt, pytest-cov.txt - raw tool output for this run.

@@ -1,0 +1,24 @@
+PHASE 0 - STEP 0 (pre-phase cosmetic change)
+Refactoring: R7 - Rename local variable and correct annotation
+Run timestamp: 20261206-223532
+
+PLANNED
+- Rename the local variable `grand` to `final_total` inside format_receipt
+  (13 occurrences). Local scope only; no public API change.
+- Correct the annotation `receipt_width(w: int = None)` to `w: int | None = None`.
+- No behaviour change; tests must remain unmodified and green.
+
+ACCOMPLISHED
+- 13 renames applied; annotation updated to the PEP 604 form.
+- Ruff: 11 -> 11 (expected; cosmetic change).
+- Radon: format_receipt C (11) -> C (11); 6 blocks; average A (3.17).
+- pytest: 45 passed (26 baseline + 19 receipt tests added before this run);
+  receipt.py coverage 43% -> 99%, overall 58% -> 67%.
+- Test files unmodified.
+
+NOTE
+R7 is cosmetic and does not count towards the three substantive refactorings
+(R1-R6). It will be absorbed by R1 when final_total moves into helpers.
+
+FILES IN THIS FOLDER
+ruff.txt, radon.txt, pytest-cov.txt - raw tool output for this run.

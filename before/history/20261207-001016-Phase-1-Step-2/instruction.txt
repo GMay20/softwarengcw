@@ -1,0 +1,29 @@
+PHASE 1 - STEP 2
+Refactoring: R6 - Simplify conditional and lookup
+Run timestamp: 20261207-001016
+
+PLANNED
+- Replace the index-based `while` loop in format_receipt with
+  `for i, item in enumerate(items)`.
+- Replace the membership test + subscript lookup in receipt_for with
+  `MENU.get(item.lower(), 0.0)` (Ruff SIM401).
+- Drop the redundant `else` after an early return in receipt_width (Ruff RET505).
+- Behaviour must be identical: same line order, same pricing, same outputs.
+- Tests unmodified; suite must stay green.
+
+ACCOMPLISHED
+- All three simplifications applied; no other edits.
+- Ruff: 11 -> 9 errors. SIM401 and RET505 cleared; the remaining 9 are
+  C901 x1, PLR2004 x4 (magic numbers, R4) and UP031 x4 (percent format, R5).
+- Radon: format_receipt C (11) unchanged (R1 will split it);
+  receipt_for A (3) -> A (2); 5 blocks; average A (3.6) -> A (3.4).
+- pytest: 45 passed; receipt.py 100% (48 stmts, 22 branches); overall 67%.
+- Tests unmodified.
+
+NOTE
+Deleting the `while` loop also removed 3 statements from format_receipt
+(48 stmts vs 51), but its cyclomatic complexity is unchanged because the
+loop had a single decision point that `for` also has.
+
+FILES IN THIS FOLDER
+ruff.txt, radon.txt, pytest-cov.txt - raw tool output for this run.

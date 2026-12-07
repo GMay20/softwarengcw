@@ -372,6 +372,11 @@ into the repository/zip if a marker needs to re-run it directly.
 - `TOOLS.md` was not changed because the three commands did not change.
 - `BUGS.md` was not changed. In particular, B1 (the 20-vs-12-column docstring) is
   deliberately left broken.
+- Force-added the full `before/` and `after/` evidence trees to git so the
+  `before/RUNS.md` links resolve on GitHub. The directories stay in `.gitignore`,
+  which does not affect already-tracked files.
+- Refreshed `agent_logs/20261207-165651-Session-2.md` in place so the transcript
+  covers Phase 3 as well as Phase 2.
 
 ## Decisions
 

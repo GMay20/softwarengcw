@@ -1,0 +1,36 @@
+PHASE 1 - STEP 6
+Refactoring: R1 - Extract Method
+Run timestamp: 20261207-001851
+
+PLANNED
+- Split the remaining pricing/footer logic out of format_receipt into focused
+  helpers, preserving the exact line order and arithmetic:
+    _member_discount(total)          -> (discounted total, label)
+    _apply_promo(final_total, promo) -> (total, label or None)
+    _footer(member, final_total)     -> message or None
+  _rows and _total_line already exist from R2.
+- Keep the 3-line clamp inline (agreed default: no extra helper for it).
+- Remove the now-stale "God method" comment and give format_receipt a docstring.
+- Tests unmodified; suite must stay green; public API unchanged.
+
+ACCOMPLISHED
+- Added the three helpers and rewrote format_receipt as orchestration only:
+  rows, optional member label, optional promo label, inline clamp, TOTAL,
+  optional footer.
+- Ruff: 1 -> 0 errors ("All checks passed!"). The C901 is gone.
+- Radon: format_receipt B (10) -> A (5); _member_discount A (3),
+  _apply_promo A (3), _footer A (4); 10 blocks, average A (2.5).
+- pytest: 45 passed; receipt.py 100% (64 stmts, 24 branches); overall 69%.
+- Tests unmodified.
+
+DIFFERENTIAL CHECK
+- Ran diff-check.txt: loads the original receipt.py from `git show HEAD:` and
+  compares every public function against the current module over 932 cases
+  (empty/single/multi/unknown/long items; totals at and around every threshold;
+  member on/off; WELCOME/HALF/None/unknown/case-mismatched promos; negative,
+  large, inf and nan values for format_line/short_receipt).
+- Result: cases=932, mismatches=0.
+
+FILES IN THIS FOLDER
+ruff.txt, radon.txt, pytest-cov.txt - raw tool output for this run.
+diff-check.txt - original-vs-current behavioural comparison (932 cases).

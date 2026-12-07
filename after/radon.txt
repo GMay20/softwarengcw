@@ -1,0 +1,14 @@
+campuseats/receipt.py
+    F 61:0 format_receipt - A (5)
+    F 52:0 _footer - A (4)
+    F 34:0 _member_discount - A (3)
+    F 43:0 _apply_promo - A (3)
+    F 85:0 receipt_for - A (3)
+    F 24:0 _rows - A (2)
+    F 99:0 receipt_width - A (2)
+    F 19:0 format_line - A (1)
+    F 29:0 _total_line - A (1)
+    F 81:0 short_receipt - A (1)
+
+10 blocks (classes, functions, methods) analyzed.
+Average complexity: A (2.5)

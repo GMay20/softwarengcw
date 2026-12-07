@@ -1,0 +1,35 @@
+PHASE 1 - STEP 5
+Refactoring: R2 - Remove duplication (row builder and TOTAL line)
+Run timestamp: 20261207-001637
+
+PLANNED
+- Both format_receipt and receipt_for built the same two things by hand:
+  a HEADER plus one format_line per item, and a padded "TOTAL ..." line.
+- Introduce `_rows(items, prices)` for the per-item rows and `_total_line(total)`
+  for the padded TOTAL, then call them from both functions.
+- Keep the header/total order and the exact string output unchanged.
+- Keep the running-total arithmetic sequential (`total = total + price`) rather
+  than switching to `sum()`: on Python 3.12+ `sum()` uses compensated float
+  summation, which can return a different last digit. Behaviour must not change.
+- Tests unmodified; suite must stay green.
+
+ACCOMPLISHED
+- Added `_rows` and `_total_line` helpers; format_receipt now uses
+  `[HEADER, *_rows(items, prices)]` + `_total_line`, and receipt_for builds its
+  price list once, shares `_rows`, then sums the prices in the original order
+  and shares `_total_line`.
+- Ruff: 1 -> 1 error. C901 on format_receipt dropped from 10 to 9, so it is
+  still above the limit of 8; R1 will split the function.
+- Radon: format_receipt C (11) -> B (10); receipt_for A (2) -> A (3)
+  (the price loop is now a separate pass); two new A helpers; 7 blocks,
+  average A (2.857...).
+- pytest: 45 passed; receipt.py 100% (56 stmts, 20 branches); overall 68%.
+- Tests unmodified.
+
+NOTE
+R2 is genuine deduplication rather than a pure extraction: the row loop that
+used to live inside format_receipt is now shared, which is why its complexity
+fell by one even though R1 has not run yet.
+
+FILES IN THIS FOLDER
+ruff.txt, radon.txt, pytest-cov.txt - raw tool output for this run.

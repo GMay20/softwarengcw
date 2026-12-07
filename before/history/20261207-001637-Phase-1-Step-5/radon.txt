@@ -1,0 +1,11 @@
+campuseats/receipt.py
+    F 34:0 format_receipt - B (10)
+    F 70:0 receipt_for - A (3)
+    F 24:0 _rows - A (2)
+    F 81:0 receipt_width - A (2)
+    F 19:0 format_line - A (1)
+    F 29:0 _total_line - A (1)
+    F 66:0 short_receipt - A (1)
+
+7 blocks (classes, functions, methods) analyzed.
+Average complexity: A (2.857142857142857)

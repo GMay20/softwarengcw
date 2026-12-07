@@ -1,0 +1,10 @@
+C901 `format_receipt` is too complex (9 > 8)
+  --> campuseats\receipt.py:34:5
+   |
+34 | def format_receipt(items, prices, total, member=False, promo=None):
+   |     ^^^^^^^^^^^^^^
+35 |     # God method: receipt formatting mixed with discount, promo and footer
+36 |     # business logic -- a formatter that also does the pricing maths
+   |
+
+Found 1 error.
