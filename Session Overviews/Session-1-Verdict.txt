@@ -1,0 +1,180 @@
+SESSION 1 VERDICT - CampusEats refactoring coursework
+Recorded: 2026-12-07
+Auditor: OpenCode (Big Pickle)
+Scope: audit of Session 1 / Phase 1 evidence, plus follow-up fixes made in this session.
+
+======================================================================
+VERDICT
+======================================================================
+
+Session 1's recorded results are accurate. The frozen baseline and the final
+post-refactor state were both reproduced independently from the repository, and
+the 932-case differential check was re-run successfully. The refactoring is
+behaviour-preserving for the input domain the tests and that harness use.
+
+The audit found one genuine residual behaviour difference that the Session 1
+evidence did not cover: receipt_for() lost its item rows when given a one-shot
+iterable (e.g. a generator). That bug is pinned in a dedicated section below and
+has been FIXED in this session, with a regression test added.
+
+No files under before/ were modified at any point. The after/ snapshot was
+captured before this fix and is therefore now stale; see the note at the end.
+
+======================================================================
+WHAT WAS VERIFIED (with the numbers that reproduced)
+======================================================================
+
+1. Baseline (restored from git HEAD = 56a8170 into a temp export):
+   - Ruff:        11 errors                       -> exact match to before/ruff.txt
+   - Radon:       format_receipt C (11), 6 blocks, avg A (3.17) -> exact match
+   - pytest-cov:  26 passed, total 58%, receipt.py 43%          -> exact match
+     (only wall-clock timing differs)
+   - baseline files are dated 22:14, i.e. before the 19 tests were added at 22:18.
+
+2. Final Session 1 state (current tree at audit time):
+   - Ruff:        0 errors ("All checks passed!")
+   - Radon:       format_receipt A (5), 10 blocks, avg A (2.5)
+   - pytest-cov:  45 passed, total 69%, receipt.py 100% (64 stmts, 24 branches)
+   - identical (apart from timings) to before/history/20261207-001851-Phase-1-Step-6/
+     and to after/, which was captured in the Phase 2 step.
+
+3. Every Step 0-6 output file in before/history/ was read. The Ruff counts,
+   Radon grades, statement/branch counts and line-number shifts are internally
+   consistent with the accounts in REFACTORING.md and before/RUNS.md.
+
+4. The original differential script (found in %TEMP%\opencode\diff_check_receipt.py)
+   was re-run: cases=932, mismatches=0. An independent 17,238-case harness
+   (lists/tuples, all thresholds, promos, negatives, inf/nan and mismatched
+   price lengths) also produced 0 mismatches.
+
+5. Tests:
+   - 45 tests total, 20 in tests/test_receipt.py (1 original + 19 new).
+   - tests/test_receipt.py mtime = 22:18:44, before the first refactoring run at
+     22:35:32, so the tests really were frozen during Steps 0-6.
+   - git diff shows 121 insertions and 1 deletion (the import line expansion);
+     no original test logic was rewritten.
+
+6. BUGS.md: B1-B7 still reproduce in the refactored code; B8 (bad annotation)
+   was corrected by R7. R3's justification was checked with git grep: at HEAD,
+   _unused_divider had no references beyond its definition.
+
+7. Tool inventory, versions, ruff.toml, pyproject.toml, .gitignore exclusions
+   and the VS Code setup all match TOOLS.md. No git commits were made in
+   Session 1.
+
+======================================================================
+WHAT WENT WELL
+======================================================================
+
+- Baseline discipline: the baseline was captured before the tests were added,
+  so it is a genuine original-state comparison point.
+- Safety net order: 19 behaviour-pinning receipt tests were added, then frozen.
+  The mtime proves the suite was not edited during any refactoring step.
+- Evidence trail: per-step raw Ruff/Radon/pytest outputs, instruction files and
+  a RUNS.md index, with consistent naming and timestamps.
+- Careful refactoring decisions: strict ">" comparisons kept; ".rjust(6)" kept
+  rather than folding width into the f-string; sum() deliberately avoided
+  because of Python 3.12+ compensated float summation; short_receipt not
+  deduplicated because its TOTAL line has different padding.
+- Clear metrics improvement: Ruff 11 -> 0, format_receipt C(11) -> A(5),
+  26 -> 45 tests, receipt coverage 43% -> 100%, 932 differential cases with
+  zero mismatches.
+- Scope discipline: R7 was logged honestly as cosmetic and excluded from the
+  three substantive refactorings; B1-B7 were documented but not "fixed".
+- Self-contained handoff: REFACTORING.md, TOOLS.md, BUGS.md, before/RUNS.md and
+  the session log are sufficient to resume work without the chat history.
+
+======================================================================
+WHAT COULD HAVE BEEN OPTIMISED
+======================================================================
+
+Still open:
+- No per-step commits or saved diffs exist, so intermediate states cannot be
+  independently reconstructed; only the final diff vs HEAD is available.
+- The differential script was left only in %TEMP%; diff-check.txt is a 25-byte
+  summary. The script and command should be archived with the evidence.
+- before/RUNS.md omits pytest rows for Steps 2-5 even though those folders
+  contain pytest-cov.txt files (contradicts "one row per run").
+- instruction.txt for Steps 0-1 was written at 23:27, after their runs at
+  22:35/23:09, so those "planned" notes are retrospective.
+- requirements.txt is unpinned, although TOOLS.md refers to a "pinned" set.
+- BUGS.md line numbers refer to the original HEAD file but are not labelled as
+  such; the refactor shifted them (e.g. B2 line 14 -> 21, B8 line 70 -> 99).
+- R7's before/after table uses the original baseline (26/43%/58%) as "Before
+  R7" although the tests were already added before R7 (45/99%/67%).
+- R6 attributes all three removed statements to the enumerate rewrite; in fact
+  two came from that rewrite and one from the MENU.get change in receipt_for.
+- R5's claim that f"{x:6.2f}" may differ from ("%.2f" % x).rjust(6) for edge
+  values is not true; they matched for inf/nan/-0.0/large values too.
+- The session log ends with the finalise call still marked "running".
+
+Addressed in this session:
+- The one-shot iterable regression documented below is fixed.
+- The missing iterable regression test has been added.
+- The bug is pinned in this verdict file.
+
+======================================================================
+PINNED BUG - one-shot iterable regression in receipt_for()
+======================================================================
+
+Status: FIXED in this session (introduced by R2, found during this audit).
+Not part of the original B1-B8 list; it is a new finding.
+
+Symptom at audit time:
+  receipt_for(iter(["coffee", "tea"])) returned only
+      === CampusEats ===
+      TOTAL   4.40
+  with no item rows. The original HEAD implementation returned
+      === CampusEats ===
+      coffee         2.50
+      tea            1.90
+      TOTAL   4.40
+  Lists and tuples were unaffected, which is why the 20 tests and the
+  932-case differential harness both missed it.
+
+Root cause:
+  R2 introduced _rows(items, prices) to share row-building between
+  format_receipt and receipt_for. receipt_for then iterated `items` twice:
+  once to build MENU prices, then again inside _rows via enumerate(). A
+  generator is exhausted by the first pass, so the second pass is empty.
+
+Impact:
+  Low practical impact (no production caller of receipt_for, and tests use
+  lists), but it contradicts the "no behaviour change" claim, and the
+  original function accepted any iterable.
+
+Fix applied in this session (campuseats/receipt.py):
+  items = list(items)
+  at the top of receipt_for(), before building prices. This consumes a
+  one-shot iterable exactly once and keeps _rows() and the left-to-right
+  total accumulation unchanged. Lists, tuples, dicts and strings behave as
+  before.
+
+Regression test added (tests/test_receipt.py):
+  test_receipt_for_accepts_one_shot_iterable
+  asserts the full four-line receipt for iter(["Coffee", "Tea"]).
+
+Verification after fix:
+  - Ruff: 0 errors.
+  - Radon: format_receipt A (5), 10 blocks, avg A (2.5) unchanged;
+    receipt_for still A (3); line numbers after receipt_for shift by +3.
+  - pytest: 46 passed (was 45); receipt.py 100% (65 stmts, 24 branches);
+    total 69%.
+  - 932-case differential check: 932 cases, 0 mismatches.
+  - Independent 17,238-case harness: 0 mismatches.
+  - Direct generator check: receipt_for(generator) now matches HEAD exactly.
+
+Related, deliberately unchanged:
+  format_receipt() now accepts a generator where HEAD raised TypeError
+  ("object of type 'generator' has no len()"). This is a behaviour expansion,
+  not a regression, and no caller relies on the old error. It is recorded here
+  for completeness but was not restricted.
+
+======================================================================
+NOTE ON SAVED RESULTS
+======================================================================
+
+before/ was not touched. after/ still contains the Phase 2 snapshot taken
+before the fix (45 passed, 64 receipt statements) and is now stale relative to
+the working tree. It was deliberately not overwritten here; refresh it with
+the same three commands only when you want the official post-fix snapshot.
