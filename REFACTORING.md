@@ -1,6 +1,7 @@
 # Refactoring Log — `campuseats/receipt.py`
 
-Status: plan agreed; **R1–R7 all applied**; Phase 1 refactoring complete.
+Status: **R1–R7 all applied**; Phase 1 refactoring complete; **Phase 2 complete**
+(final `after/` snapshot, one-page report, Session 2 transcript and commits).
 
 ## Plan status
 
@@ -311,6 +312,28 @@ the chat session:
 
 No git commits were made during Session 1. The working tree contains the modified
 `campuseats/receipt.py`, the extended `tests/test_receipt.py`, and the new docs/evidence.
+
+## Phase 2 — completed 2026-12-07
+
+1. **Final `after/` snapshot.** Re-ran the same three commands against the fixed
+   working tree (including the one-shot iterable fix):
+   - Ruff: `All checks passed!` (0 errors).
+   - Radon: `format_receipt` **A (5)**, 10 blocks, average **A (2.5)**.
+   - pytest-cov: **46 passed**, TOTAL **69%**, `receipt.py` **100%** (65 statements,
+     24 branches).
+2. **Report.** Filled `Submission.docx` as a one-page report for student `2456636`,
+   assigned file `campuseats/receipt.py`, agent/model `OpenCode / Big Pickle`. All
+   before/after numbers point at the saved evidence files.
+3. **Transcript.** Exported this session to `agent_logs/<timestamp>-Session-2.md`.
+4. **Git.** Commit `d358f53` holds the completed Phase 1 refactor, docs and the
+   audit's one-shot iterable fix; Phase 2 changes are committed separately. Future
+   refactorings are to be committed one at a time as required by the brief.
+5. **Submission check.** `bash check_submission.sh` passes all checks.
+
+The original 932-case differential harness still exists only in `%TEMP%`; its
+recorded result is in
+`before/history/20261207-001851-Phase-1-Step-6/diff-check.txt`. Copy the script
+into the repository/zip if a marker needs to re-run it directly.
 
 ## Decisions still open
 

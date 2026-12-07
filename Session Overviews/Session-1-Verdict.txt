@@ -174,7 +174,11 @@ Related, deliberately unchanged:
 NOTE ON SAVED RESULTS
 ======================================================================
 
-before/ was not touched. after/ still contains the Phase 2 snapshot taken
-before the fix (45 passed, 64 receipt statements) and is now stale relative to
-the working tree. It was deliberately not overwritten here; refresh it with
-the same three commands only when you want the official post-fix snapshot.
+before/ was not touched. after/ was refreshed from the fixed working tree on
+2026-12-07 with the same three documented commands. It now records:
+
+  - Ruff:       All checks passed! (0 errors)
+  - Radon:      format_receipt A (5), 10 blocks, average A (2.5)
+  - pytest-cov: 46 passed, total 69%, receipt.py 100% (65 statements, 24 branches)
+
+The earlier Phase 2 snapshot (45 passed, 64 receipt statements) is superseded.

@@ -47,8 +47,9 @@ cmd /c ".\\.venv\\Scripts\\python.exe -m pytest --cov=campuseats --cov-report=te
 - `pyproject.toml` already sets `testpaths = ["tests"]`, `pythonpath = ["."]`, `addopts = "-q"`,
   so no `PYTHONPATH` fiddling is needed.
 - Baseline: **26 passed**, overall 58%, `receipt.py` **43%**.
-- After the new tests: **45 passed**, overall 67%, `receipt.py` **99%** (only the dead
-  `_unused_divider` line is uncovered).
+- Phase 2 final snapshot: **46 passed**, overall **69%**, `receipt.py` **100%**
+  (65 statements, 24 branches). The intermediate 45-test/99% snapshot was taken
+  before the one-shot iterable regression test and fix.
 - Focused run used while writing tests:
   ```powershell
   .\.venv\Scripts\python.exe -m pytest tests/test_receipt.py --cov=campuseats.receipt --cov-report=term-missing -q
@@ -76,9 +77,9 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install --upgrade pip -q
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
-Created an isolated environment (`.venv/`, already git-ignored) and installed the pinned
-dev-tool set. All tool invocations use the venv executables explicitly, so they are independent
-of the shell's active environment.
+Created an isolated environment (`.venv/`, already git-ignored) and installed the
+dev-tool set from `requirements.txt`. All tool invocations use the venv executables explicitly,
+so they are independent of the shell's active environment.
 
 ### VS Code
 ```powershell
